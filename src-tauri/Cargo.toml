@@ -1,0 +1,51 @@
+[package]
+name = "avroclip-studio"
+version = "0.1.0"
+description = "AvroClip Studio - local PC Shorts maker (yt-dlp + whisper.cpp + FFmpeg, no cloud)"
+authors = ["AvroClip"]
+edition = "2021"
+rust-version = "1.77"
+
+# Tauri v2 convention: the binary in src/main.rs is a thin shell over this lib.
+[lib]
+name = "avroclip_studio_lib"
+crate-type = ["staticlib", "cdylib", "rlib"]
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[dependencies]
+# Tauri v2 shell + the two plugins the UI needs (native pickers, open links/folders).
+tauri = { version = "2", features = [] }
+tauri-plugin-dialog = "2"
+tauri-plugin-opener = "2"
+
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+
+# Async runtime: child-process orchestration (yt-dlp / whisper-cli / ffmpeg),
+# background jobs, timers and channels. No full feature set - keep the binary lean.
+tokio = { version = "1", features = ["rt-multi-thread", "macros", "process", "fs", "time", "sync", "io-util"] }
+
+# Model download + YouTube API (publish.rs). rustls so no OpenSSL on Windows.
+reqwest = { version = "0.12", default-features = false, features = ["rustls-tls", "json", "stream", "multipart"] }
+futures-util = "0.3"
+
+anyhow = "1"
+thiserror = "2"
+uuid = { version = "1", features = ["v4"] }
+chrono = { version = "0.4", default-features = false, features = ["serde", "clock", "alloc"] }
+dirs = "5"
+
+# OAuth tokens / client secret live in the OS credential store (Windows
+# Credential Manager), never in a JSON file. Used by publish.rs.
+# No default features in keyring 3: name each platform store explicitly,
+# otherwise it silently falls back to a mock store.
+keyring = { version = "3", features = ["windows-native", "apple-native", "sync-secret-service", "crypto-rust"] }
+
+# PKCE (publish.rs): verifier randomness, SHA-256 challenge, base64url.
+rand = "0.8"
+sha2 = "0.10"
+base64 = "0.22"
+percent-encoding = "2"
+url = "2"

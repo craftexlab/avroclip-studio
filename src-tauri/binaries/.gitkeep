@@ -1,0 +1,1 @@
+CI fetch-sidecars.ps1 places yt-dlp/ffmpeg/whisper-cli sidecars here with target-triple suffixes.

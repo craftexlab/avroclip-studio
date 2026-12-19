@@ -1,0 +1,5 @@
+Bundle Hind Siliguri (SIL OFL 1.1) here as e.g. HindSiliguri-Bold.ttf /
+HindSiliguri-Regular.ttf before a release build. tauri.conf.json ships
+fonts/* as resources; ass.rs/engine.rs pass this folder to libass via
+fontsdir when present and fall back to system fonts when it is not.
+This placeholder keeps the fonts/* resource glob non-empty in dev/CI.
